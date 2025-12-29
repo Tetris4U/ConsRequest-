@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>9-11</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: #111;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #0f0;
+    font-family: 'Arial Black', Arial, sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Neon glow title fixed at top center */
+  .neon-title {
+    position: fixed;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 4rem;
+    font-weight: 900;
+    color: #0f0;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    filter: drop-shadow(0 0 8px #0f0);
+    margin: 0;
+    z-index: 10;
+  }
+
+  .neon-title::before,
+  .neon-title::after {
+    content: '9-11';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    color: #0f0;
+    z-index: -1;
+    filter: blur(6px);
+    opacity: 0.6;
+  }
+
+  .neon-title::after {
+    filter: blur(15px);
+    opacity: 0.3;
+  }
+
+  /* Button container fixed at bottom right */
+  .button-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 160px;
+    height: 120px;
+    background: repeating-linear-gradient(
+      45deg,
+      yellow,
+      yellow 10px,
+      black 10px,
+      black 20px
+    );
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 15px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(255,255,0,0.7);
+    z-index: 30;
+  }
+
+  /* Label above the button */
+  .button-label {
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    font-size: 1.3rem;
+    color: #f2c6a9;
+    background: #f2c6a9;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    box-shadow: 1px 1px 2px #000;
+    user-select: none;
+  }
+
+  /* The red button */
+  .red-button {
+    width: 90px;
+    height: 60px;
+    background: radial-gradient(circle at 30% 30%, #ff3c3c, #a60000);
+    border-radius: 50% / 60%;
+    border: 4px solid #660000;
+    box-shadow:
+      0 0 10px #ff4c4c,
+      inset 0 3px 5px rgba(255, 255, 255, 0.6),
+      inset 0 -5px 10px #990000;
+    cursor: pointer;
+    position: relative;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .red-button:active {
+    box-shadow:
+      0 0 5px #cc0000,
+      inset 0 1px 3px rgba(255, 255, 255, 0.3),
+      inset 0 -2px 5px #660000;
+    transform: translateY(2px);
+  }
+
+  /* Add subtle shadow below the button */
+  .red-button::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 15%;
+    width: 70%;
+    height: 10px;
+    background: rgba(102, 0, 0, 0.5);
+    border-radius: 50%;
+    filter: blur(4px);
+    z-index: -1;
+  }
+
+  .scene {
+    width: 240px;
+    height: 240px;
+    perspective: 900px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .cube {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(-25deg) rotateY(30deg);
+    transition: transform 0.1s linear;
+  }
+
+  .face {
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    background-size: cover;
+    background-position: center;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .front  { transform: translateZ(120px); }
+  .back   { transform: rotateY(180deg) translateZ(120px); }
+  .right  { transform: rotateY(90deg) translateZ(120px); }
+  .left   { transform: rotateY(-90deg) translateZ(120px); }
+  .top    { transform: rotateX(90deg) translateZ(120px); }
+  .bottom { transform: rotateX(-90deg) translateZ(120px); }
+
+  /* Airplane styling */
+  #airplane {
+    position: fixed;
+    top: 50%;
+    left: -200px;
+    width: 150px;
+    transform: translateY(-50%) rotate(0deg);
+    pointer-events: none;
+    z-index: 20;
+    transition: transform 0.1s linear;
+  }
+
+  /* Pixel container */
+  #pixel-container {
+    position: fixed;
+    width: 240px;
+    height: 240px;
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 22;
+    display: none;
+  }
+
+  /* Each pixel */
+  .pixel {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    background-size: cover;
+    background-position: center;
+    opacity: 1;
+    border-radius: 2px;
+    border: 2px solid #0f0;
+    box-shadow:
+      0 0 10px #0f0,
+      0 0 20px #0f0,
+      0 0 30px #00ff00;
+    will-change: transform, opacity;
+  }
+
+  /* Smoke container */
+  #smoke-container {
+    position: fixed;
+    width: 320px;
+    height: 320px;
+    pointer-events: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 23;
+    overflow: visible;
+    display: none;
+  }
+
+  .smoke {
+    position: absolute;
+    background: radial-gradient(circle at center, rgba(180,180,180,0.6), transparent 70%);
+    border-radius: 50%;
+    filter: blur(15px);
+    opacity: 0;
+    animation: smokeRise 4s forwards;
+  }
+
+  /* Bigger and more dense smoke puffs with random placement */
+  .smoke1 {
+    width: 100px;
+    height: 100px;
+    left: 30px;
+    bottom: 0;
+    animation-delay: 0s;
+  }
+
+  .smoke2 {
+    width: 140px;
+    height: 140px;
+    left: 130px;
+    bottom: 10px;
+    animation-delay: 0.5s;
+  }
+
+  .smoke3 {
+    width: 80px;
+    height: 80px;
+    left: 220px;
+    bottom: 30px;
+    animation-delay: 1.0s;
+  }
+
+  .smoke4 {
+    width: 110px;
+    height: 110px;
+    left: 10px;
+    bottom: 60px;
+    animation-delay: 1.4s;
+  }
+
+  .smoke5 {
+    width: 90px;
+    height: 90px;
+    left: 180px;
+    bottom: 70px;
+    animation-delay: 2s;
+  }
+
+  .smoke6 {
+    width: 70px;
+    height: 70px;
+    left: 100px;
+    bottom: 100px;
+    animation-delay: 2.6s;
+  }
+
+  .smoke7 {
+    width: 130px;
+    height: 130px;
+    left: 230px;
+    bottom: 90px;
+    animation-delay: 3.1s;
+  }
+
+  @keyframes smokeRise {
+    0% {
+      transform: translateY(0) scale(0.9);
+      opacity: 0.5;
+    }
+    100% {
+      transform: translateY(-220px) scale(1.5);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="neon-title">9-11</h1>
+
+<div class="scene">
+  <div class="cube" id="cube">
+    <div class="face front"></div>
+    <div class="face back"></div>
+    <div class="face right"></div>
+    <div class="face left"></div>
+    <div class="face top"></div>
+    <div class="face bottom"></div>
+  </div>
+</div>
+
+<!-- Airplane -->
+<img id="airplane" src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Cartoon_military_airplane.svg/240px-Cartoon_military_airplane.svg.png" alt="Cartoon Military Airplane" />
+
+<!-- Pixel container -->
+<div id="pixel-container"></div>
+
+<!-- Smoke container -->
+<div id="smoke-container">
+  <div class="smoke smoke1"></div>
+  <div class="smoke smoke2"></div>
+  <div class="smoke smoke3"></div>
+  <div class="smoke smoke4"></div>
+  <div class="smoke smoke5"></div>
+  <div class="smoke smoke6"></div>
+  <div class="smoke smoke7"></div>
+</div>
+
+<div class="button-container" title="Don't Touch!">
+  <div class="button-label">Don't Touch!</div>
+  <button class="red-button" id="showPlaneBtn"></button>
+</div>
+
+<script>
+  const images = {
+    front:  "https://www.thenation.com/wp-content/uploads/2015/09/september_11_ap_img.jpg",
+    back:   "https://cdn.abcotvs.com/dip/images/5532843_091119-kgo-ap-911-towers-img.jpg?w=1600",
+    right:  "https://tse2.mm.bing.net/th/id/OIP.gHKIQh4jIUJhUG5GEUayQgHaEK?rs=1&pid=ImgDetMain&o=7&rm=3",
+    left:   "https://cdn.britannica.com/25/74225-050-7F97DCE4/second-jetliners-terrorists-al-Qaeda-smoke-billows-crash-Sept-11-2001.jpg",
+    top:    "https://storage.googleapis.com/afs-prod/media/3179c64d5730455287543d60c3d45b4a/1992.jpeg",
+    bottom: "https://images.foxtv.com/static.fox5ny.com/www.fox5ny.com/content/uploads/2022/09/1280/720/september-11-terrorist-attack44.jpg?ve=1&tl=1"
+  };
+
+  document.querySelector(".front").style.backgroundImage  = `url("${images.front}")`;
+  document.querySelector(".back").style.backgroundImage   = `url("${images.back}")`;
+  document.querySelector(".right").style.backgroundImage  = `url("${images.right}")`;
+  document.querySelector(".left").style.backgroundImage   = `url("${images.left}")`;
+  document.querySelector(".top").style.backgroundImage    = `url("${images.top}")`;
+  document.querySelector(".bottom").style.backgroundImage = `url("${images.bottom}")`;
+
+  const cube = document.getElementById("cube");
+  let x = -25, y = 30;
+  let dragging = false;
+  let lastX, lastY;
+
+  document.addEventListener("mousedown", e => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  document.addEventListener("mousemove", e => {
+    if (!dragging) return;
+    y += (e.clientX - lastX) * 0.4;
+    x -= (e.clientY - lastY) * 0.4;
+    cube.style.transform = `rotateX(${x}deg) rotateY(${y}deg)`;
+    lastX = e.clientX;
+    lastY = e.clientY;
+  });
+
+  document.addEventListener("mouseup", () => dragging = false);
+
+  const airplane = document.getElementById("airplane");
+  const pixelContainer = document.getElementById("pixel-container");
+  const smokeContainer = document.getElementById("smoke-container");
+  const button = document.getElementById("showPlaneBtn");
+
+  const cubeSize = 240;
+  const pixelSize = 16;
+
+  function createPixels() {
+    pixelContainer.innerHTML = "";
+    const cols = cubeSize / pixelSize; // 15 cols
+    const rows = cubeSize / pixelSize; // 15 rows
+
+    const frontFaceBg = images.front;
+
+    for(let row = 0; row < rows; row++) {
+      for(let col = 0; col < cols; col++) {
+        const pixel = document.createElement("div");
+        pixel.classList.add("pixel");
+        pixel.style.width = pixelSize + "px";
+        pixel.style.height = pixelSize + "px";
+        pixel.style.left = col * pixelSize + "px";
+        pixel.style.top = row * pixelSize + "px";
+        pixel.style.backgroundImage = `url(${frontFaceBg})`;
+        pixel.style.backgroundPosition = `-${col * pixelSize}px -${row * pixelSize}px`;
+        pixel.style.backgroundSize = `${cubeSize}px ${cubeSize}px`;
+        pixelContainer.appendChild(pixel);
+      }
+    }
+  }
+
+  function animatePixelsSpreadOut() {
+    const pixels = Array.from(pixelContainer.children);
+    const centerX = window.innerWidth / 2 - pixelSize / 2;
+    const centerY = window.innerHeight / 2 - pixelSize / 2;
+
+    const spreadRadius = 150; // max distance pixels can move from center in any direction
+
+    pixels.forEach(pixel => {
+      const startX = pixel.offsetLeft + pixelContainer.offsetLeft;
+      const startY = pixel.offsetTop + pixelContainer.offsetTop;
+
+      // New random target position around center within a circle (using polar coords)
+      const angle = Math.random() * 2 * Math.PI;
+      const radius = Math.random() * spreadRadius;
+      const targetX = centerX + radius * Math.cos(angle);
+      const targetY = centerY + radius * Math.sin(angle);
+
+      const deltaX = targetX - startX;
+      const deltaY = targetY - startY;
+
+      let startTime = null;
+      const duration = 2500;
+
+      function animate(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Move pixel from start to target
+        const currentX = startX + deltaX * progress;
+        const currentY = startY + deltaY * progress;
+        const rotation = 720 * progress; // 2 full spins
+
+        pixel.style.transform = `translate(${currentX - startX}px, ${currentY - startY}px) rotate(${rotation}deg)`;
+        pixel.style.opacity = 1 - progress;
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    });
+  }
+
+  button.addEventListener("click", () => {
+    if (airplane.style.display === "block") return; // ignore if already animating
+
+    airplane.style.display = "block";
+    pixelContainer.style.display = "none";
+    smokeContainer.style.display = "none";
+
+    airplane.style.left = '-200px';
+    airplane.style.top = window.innerHeight / 2 + 'px';
+    airplane.style.transform = 'translateY(-50%) rotate(0deg)';
+
+    const cubeRect = cube.getBoundingClientRect();
+    const targetX = cubeRect.left + cubeRect.width / 2 - airplane.width / 2;
+    const targetY = cubeRect.top + cubeRect.height / 2 - airplane.height / 2;
+
+    let startTime = null;
+    const duration = 2500;
+
+    function animatePlane(timestamp) {
+      if (!startTime) startTime = timestamp;
+      const elapsed = timestamp - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      const currentX = -200 + (targetX + 200) * progress;
+      const currentY = window.innerHeight / 2 + (targetY - window.innerHeight / 2) * progress;
+
+      airplane.style.left = currentX + 'px';
+      airplane.style.top = currentY + 'px';
+
+      airplane.style.transform = `translateY(-50%) rotate(${progress * 20}deg)`;
+
+      if (progress < 1) {
+        requestAnimationFrame(animatePlane);
+      } else {
+        airplane.style.display = "none";
+        cube.style.opacity = 0;
+
+        createPixels();
+        pixelContainer.style.top = cubeRect.top + 'px';
+        pixelContainer.style.left = cubeRect.left + 'px';
+        pixelContainer.style.display = "block";
+
+        animatePixelsSpreadOut();
+
+        smokeContainer.style.top = cubeRect.top + 'px';
+        smokeContainer.style.left = cubeRect.left + 'px';
+        smokeContainer.style.display = 'block';
+
+        setTimeout(() => {
+          pixelContainer.style.display = 'none';
+          smokeContainer.style.display = 'none';
+          cube.style.opacity = 1;
+          Array.from(pixelContainer.children).forEach(pixel => {
+            pixel.style.transform = '';
+            pixel.style.opacity = 1;
+          });
+        }, 3000);
+      }
+    }
+
+    requestAnimationFrame(animatePlane);
+  });
+</script>
+<h1>You Can Rotate the Cube</h1>
+</body>
+</html>
